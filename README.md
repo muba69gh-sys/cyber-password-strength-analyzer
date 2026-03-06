@@ -2,12 +2,19 @@
 
 A cybersecurity tool that analyzes password strength using multiple security rules.
 
+# Cyber Password Strength Analyzer 🔐
+
+🚀 **Live Demo:**  
+https://cyber-password-strength-analyzer.streamlit.app
+
+A cybersecurity tool that analyzes password strength using entropy and security rules.
+
 ## Features
 
-- Character diversity analysis
+- Password character analysis
 - Password entropy calculation
 - Common password detection
-- Password strength meter (speedometer style)
+- Password strength meter
 - Security improvement suggestions
 - Cyber style dashboard UI
 
@@ -17,13 +24,17 @@ A cybersecurity tool that analyzes password strength using multiple security rul
 - Streamlit
 - Plotly
 
-## Run the Project
+## Run Locally
 
-1. Install dependencies
+Clone the repository
+
+git clone https://github.com/hardik9981/cyber-password-strength-analyzer.git
+
+Install dependencies
 
 pip install -r requirements.txt
 
-2. Run the application
+Run the app
 
 streamlit run app.py
 
