@@ -22,17 +22,7 @@ This project provides a **visual password strength dashboard** with a speedomete
 * 💡 Password improvement suggestions
 * 🎨 Cyber-style dashboard UI
 
----
 
-## 📸 Application Preview
-
-Add a screenshot of the app here.
-
-Example:
-
-![App Preview](preview.png)
-
----
 
 ## 🛠 Tech Stack
 
