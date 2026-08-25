@@ -51,151 +51,371 @@ margin-bottom:20px;
 
 st.title("🔐 Cyber Password Strength Analyzer")
 
-st.write("Analyze your password using cybersecurity rules.")
+st.write("Complete password security analysis and generation toolkit.")
 
+# Create tabs for different features
+tab1, tab2, tab3, tab4 = st.tabs(["🔍 Analyze Password", "🎲 Generate Password", "⏱️ Crack Time Estimator", "💡 Security Tips"])
 
-password = st.text_input("Enter your password", type="password")
+# ==================== TAB 1: ANALYZE PASSWORD ====================
+with tab1:
+    st.write("Analyze your password using cybersecurity rules.")
 
+    password = st.text_input("Enter your password", type="password", key="analyze_password")
 
-def show_status(label, value):
-    if value:
-        st.markdown(f"{label}: :green[✔ Present]")
-    else:
-        st.markdown(f"{label}: :red[✖ Missing]")
+    def show_status(label, value):
+        if value:
+            st.markdown(f"{label}: :green[✔ Present]")
+        else:
+            st.markdown(f"{label}: :red[✖ Missing]")
 
+    # ----------- SPEEDOMETER METER -----------
+    def strength_meter(score):
+        fig = go.Figure(go.Indicator(
+            mode="gauge+number",
+            value=score,
+            title={'text': "Password Strength Score"},
+            gauge={
+                'axis': {'range': [0, 8]},
+                'bar': {'color': "black"},
+                'steps': [
+                    {'range': [0, 3], 'color': "#ef4444"},
+                    {'range': [3, 6], 'color': "#facc15"},
+                    {'range': [6, 8], 'color': "#22c55e"},
+                ]
+            }
+        ))
+        st.plotly_chart(fig, use_container_width=True)
 
-# ----------- SPEEDOMETER METER -----------
-def strength_meter(score):
-    fig = go.Figure(go.Indicator(
-        mode="gauge+number",
-        value=score,
-        title={'text': "Password Strength Score"},
-        gauge={
-            'axis': {'range': [0, 8]},
-            'bar': {'color': "black"},
-            'steps': [
-                {'range': [0, 3], 'color': "#ef4444"},
-                {'range': [3, 6], 'color': "#facc15"},
-                {'range': [6, 8], 'color': "#22c55e"},
-            ]
-        }
-    ))
-    st.plotly_chart(fig, use_container_width=True)
+    # --------- SUGGESTIONS LOGIC ----------
+    def password_suggestions(password, chars, length, common):
+        suggestions = []
 
+        if not chars["uppercase"]:
+            suggestions.append("Add uppercase letters (A-Z)")
 
-# --------- SUGGESTIONS LOGIC ----------
-def password_suggestions(password, chars, length, common):
-    suggestions = []
+        if not chars["digits"]:
+            suggestions.append("Add numbers (0-9)")
 
-    if not chars["uppercase"]:
-        suggestions.append("Add uppercase letters (A-Z)")
+        if not chars["special"]:
+            suggestions.append("Add special characters (!@#$%)")
 
-    if not chars["digits"]:
-        suggestions.append("Add numbers (0-9)")
-
-    if not chars["special"]:
-        suggestions.append("Add special characters (!@#$%)")
-
-    if length < 12:
-        suggestions.append("Use at least 12 characters")
-
-    if common:
-        suggestions.append("Avoid common passwords")
-
-    return suggestions
-# --------------------------------------
-
-
-if st.button("Check Strength"):
-
-    if password:
-
-        # compute once
-        chars = analyze_characters(password)
-        length, status = analyze_length(password)
-        entropy, estr = calculate_entropy(password)
-        common = check_common_password(password)
-        score, final = calculate_final_score(password)
-        suggestions = password_suggestions(password, chars, length, common)
-
-        # ----------- TOP DASHBOARD (2 COLUMN) -----------
-        col1, col2 = st.columns([1, 1])
-
-        with col1:
-            st.markdown('<div class="section-card">', unsafe_allow_html=True)
-            st.subheader("Character Analysis")
-
-            show_status("Lowercase", chars["lowercase"])
-            show_status("Uppercase", chars["uppercase"])
-            show_status("Numbers", chars["digits"])
-            show_status("Special Characters", chars["special"])
-
-            # Suggestions moved here (left side under Character Analysis)
-            if suggestions:
-                st.markdown("---")
-                st.subheader("Security Suggestions")
-                for s in suggestions:
-                    st.write("•", s)
-
-            st.markdown('</div>', unsafe_allow_html=True)
-
-        with col2:
-            st.markdown('<div class="section-card">', unsafe_allow_html=True)
-            st.subheader("Password Strength Meter")
-
-            strength_meter(score)
-
-            if final == "Strong":
-                st.success("🟢 STRONG PASSWORD")
-            elif final == "Medium":
-                st.warning("🟡 MEDIUM PASSWORD")
-            else:
-                st.error("🔴 WEAK PASSWORD")
-
-            st.write("Security Score:", score, "/ 8")
-            st.markdown('</div>', unsafe_allow_html=True)
-
-        # ----------- SECOND ROW -----------
-        col3, col4 = st.columns(2)
-
-        with col3:
-            st.markdown('<div class="section-card">', unsafe_allow_html=True)
-            st.subheader("Password Length")
-            st.write("Length:", length)
-
-            if status == "Strong":
-                st.success("Strong Length")
-            elif status == "Medium":
-                st.warning("Medium Length")
-            else:
-                st.error("Weak Length")
-
-            st.markdown('</div>', unsafe_allow_html=True)
-
-        with col4:
-            st.markdown('<div class="section-card">', unsafe_allow_html=True)
-            st.subheader("Entropy Analysis")
-            st.write("Entropy:", entropy, "bits")
-
-            if estr == "Strong":
-                st.success("Strong Entropy")
-            elif estr == "Medium":
-                st.warning("Medium Entropy")
-            else:
-                st.error("Weak Entropy")
-
-            st.markdown('</div>', unsafe_allow_html=True)
-
-        # ----------- COMMON PASSWORD (full width) -----------
-        st.markdown('<div class="section-card">', unsafe_allow_html=True)
-        st.subheader("Common Password Check")
+        if length < 12:
+            suggestions.append("Use at least 12 characters")
 
         if common:
-            st.error("Password exists in common password database")
-        else:
-            st.success("Password not found in common password database")
+            suggestions.append("Avoid common passwords")
 
+        return suggestions
+    # --------------------------------------
+
+    if st.button("Check Strength", key="check_strength_btn"):
+
+        if password:
+
+            # compute once
+            chars = analyze_characters(password)
+            length, status = analyze_length(password)
+            entropy, estr = calculate_entropy(password)
+            common = check_common_password(password)
+            score, final = calculate_final_score(password)
+            suggestions = password_suggestions(password, chars, length, common)
+
+            # ----------- TOP DASHBOARD (2 COLUMN) -----------
+            col1, col2 = st.columns([1, 1])
+
+            with col1:
+                st.markdown('<div class="section-card">', unsafe_allow_html=True)
+                st.subheader("Character Analysis")
+
+                show_status("Lowercase", chars["lowercase"])
+                show_status("Uppercase", chars["uppercase"])
+                show_status("Numbers", chars["digits"])
+                show_status("Special Characters", chars["special"])
+
+                # Suggestions moved here (left side under Character Analysis)
+                if suggestions:
+                    st.markdown("---")
+                    st.subheader("Security Suggestions")
+                    for s in suggestions:
+                        st.write("•", s)
+
+                st.markdown('</div>', unsafe_allow_html=True)
+
+            with col2:
+                st.markdown('<div class="section-card">', unsafe_allow_html=True)
+                st.subheader("Password Strength Meter")
+
+                strength_meter(score)
+
+                if final == "Strong":
+                    st.success("🟢 STRONG PASSWORD")
+                elif final == "Medium":
+                    st.warning("🟡 MEDIUM PASSWORD")
+                else:
+                    st.error("🔴 WEAK PASSWORD")
+
+                st.write("Security Score:", score, "/ 8")
+                st.markdown('</div>', unsafe_allow_html=True)
+
+            # ----------- SECOND ROW -----------
+            col3, col4 = st.columns(2)
+
+            with col3:
+                st.markdown('<div class="section-card">', unsafe_allow_html=True)
+                st.subheader("Password Length")
+                st.write("Length:", length)
+
+                if status == "Strong":
+                    st.success("Strong Length")
+                elif status == "Medium":
+                    st.warning("Medium Length")
+                else:
+                    st.error("Weak Length")
+
+                st.markdown('</div>', unsafe_allow_html=True)
+
+            with col4:
+                st.markdown('<div class="section-card">', unsafe_allow_html=True)
+                st.subheader("Entropy Analysis")
+                st.write("Entropy:", entropy, "bits")
+
+                if estr == "Strong":
+                    st.success("Strong Entropy")
+                elif estr == "Medium":
+                    st.warning("Medium Entropy")
+                else:
+                    st.error("Weak Entropy")
+
+                st.markdown('</div>', unsafe_allow_html=True)
+
+            # ----------- COMMON PASSWORD (full width) -----------
+            st.markdown('<div class="section-card">', unsafe_allow_html=True)
+            st.subheader("Common Password Check")
+
+            if common:
+                st.error("Password exists in common password database")
+            else:
+                st.success("Password not found in common password database")
+
+            st.markdown('</div>', unsafe_allow_html=True)
+
+            # ----------- CRACK TIME ESTIMATION -----------
+            st.markdown('<div class="section-card">', unsafe_allow_html=True)
+            st.subheader("⏱️ Estimated Crack Time")
+            
+            time_value, time_str = estimate_crack_time(entropy)
+            st.write(f"At 1 billion attempts/second: **{time_str}**")
+            
+            if time_value >= 31536000:  # Greater than 1 year
+                st.success("🔒 Extremely safe - would take centuries to crack")
+            elif time_value >= 86400:  # Greater than 1 day
+                st.success("✅ Very safe - would take years or more to crack")
+            elif time_value >= 3600:  # Greater than 1 hour
+                st.warning("⚠️ Reasonably safe - but consider a stronger password")
+            else:
+                st.error("❌ Not safe - password can be cracked too quickly")
+            
+            st.markdown('</div>', unsafe_allow_html=True)
+
+        else:
+            st.warning("Please enter a password.")
+
+# ==================== TAB 2: GENERATE PASSWORD ====================
+with tab2:
+    st.write("Generate a strong, secure password with customizable options.")
+    
+    st.markdown('<div class="section-card">', unsafe_allow_html=True)
+    
+    col1, col2 = st.columns(2)
+    
+    with col1:
+        pwd_length = st.slider("Password Length", min_value=8, max_value=32, value=16, step=1)
+    
+    with col2:
+        pwd_strength = st.selectbox("Strength Preset", ["Custom", "Strong (16 chars)", "Very Strong (24 chars)", "Maximum (32 chars)"])
+    
+    if pwd_strength == "Strong (16 chars)":
+        pwd_length = 16
+    elif pwd_strength == "Very Strong (24 chars)":
+        pwd_length = 24
+    elif pwd_strength == "Maximum (32 chars)":
+        pwd_length = 32
+    
+    col3, col4, col5 = st.columns(3)
+    
+    with col3:
+        include_upper = st.checkbox("Include Uppercase (A-Z)", value=True)
+    
+    with col4:
+        include_digits = st.checkbox("Include Numbers (0-9)", value=True)
+    
+    with col5:
+        include_special = st.checkbox("Include Special (!@#$%)", value=True)
+    
+    st.markdown('</div>', unsafe_allow_html=True)
+    
+    if st.button("Generate Secure Password", key="gen_pwd_btn"):
+        generated_pwd = generate_secure_password(
+            length=pwd_length, 
+            include_upper=include_upper, 
+            include_digits=include_digits, 
+            include_special=include_special
+        )
+        
+        st.markdown('<div class="section-card">', unsafe_allow_html=True)
+        st.subheader("🔐 Your Generated Password")
+        
+        col_pwd, col_copy = st.columns([4, 1])
+        with col_pwd:
+            st.code(generated_pwd, language="text")
+        
+        with col_copy:
+            st.write("")
+            st.write("")
+            st.write("(Copy from code block above)")
+        
+        # Analyze the generated password
+        st.markdown("---")
+        st.subheader("Password Analysis")
+        
+        gen_chars = analyze_characters(generated_pwd)
+        gen_length, gen_length_status = analyze_length(generated_pwd)
+        gen_entropy, gen_entropy_status = calculate_entropy(generated_pwd)
+        gen_score, gen_strength = calculate_final_score(generated_pwd)
+        
+        col_gen1, col_gen2, col_gen3, col_gen4 = st.columns(4)
+        
+        with col_gen1:
+            st.metric("Length", gen_length)
+        with col_gen2:
+            st.metric("Entropy", f"{gen_entropy} bits")
+        with col_gen3:
+            st.metric("Strength Score", f"{gen_score}/8")
+        with col_gen4:
+            if gen_strength == "Strong":
+                st.success(f"✅ {gen_strength}")
+            else:
+                st.info(f"ℹ️ {gen_strength}")
+        
         st.markdown('</div>', unsafe_allow_html=True)
 
-    else:
-        st.warning("Please enter a password.")
+# ==================== TAB 3: CRACK TIME ESTIMATOR ====================
+with tab3:
+    st.write("Estimate how long it would take to crack a password based on its entropy.")
+    
+    st.markdown('<div class="section-card">', unsafe_allow_html=True)
+    
+    # Option 1: Enter password
+    st.subheader("Option 1: Analyze Existing Password")
+    analyze_pwd = st.text_input("Enter password to analyze", type="password", key="analyze_crack_time_pwd")
+    
+    if st.button("Calculate Crack Time", key="calc_crack_btn"):
+        if analyze_pwd:
+            chars = analyze_characters(analyze_pwd)
+            _, _ = analyze_length(analyze_pwd)
+            entropy, _ = calculate_entropy(analyze_pwd)
+            
+            st.markdown("---")
+            st.subheader("Crack Time Analysis")
+            
+            col_entropy, col_attempts = st.columns(2)
+            
+            with col_entropy:
+                st.metric("Password Entropy", f"{entropy} bits")
+            
+            with col_attempts:
+                attempts_per_sec = st.number_input("Attempts per second", value=1e9, format="%.0e")
+            
+            time_value, time_str = estimate_crack_time(entropy, attempts_per_sec)
+            
+            st.markdown("---")
+            st.write(f"Average time to crack: **{time_str}**")
+            
+            # Risk level
+            if time_value >= 31536000:  # More than 1 year
+                st.success("🔒 **EXTREMELY SAFE** - Would take centuries or longer")
+            elif time_value >= 86400:  # More than 1 day
+                st.success("✅ **VERY SAFE** - Would take years or decades")
+            elif time_value >= 3600:  # More than 1 hour
+                st.warning("⚠️ **REASONABLY SAFE** - But consider strengthening")
+            elif time_value >= 60:  # More than 1 minute
+                st.error("❌ **WEAK** - Could be cracked in minutes to hours")
+            else:
+                st.error("❌❌ **CRITICAL** - Can be cracked in seconds")
+        else:
+            st.warning("Please enter a password")
+    
+    st.markdown('</div>', unsafe_allow_html=True)
+    
+    # Option 2: Manual entropy calculator
+    st.markdown('<div class="section-card">', unsafe_allow_html=True)
+    st.subheader("Option 2: Manual Entropy Calculator")
+    
+    manual_entropy = st.number_input("Enter entropy value (bits)", min_value=0, max_value=256, value=60)
+    manual_attempts = st.number_input("Attempts per second", value=1e9, format="%.0e", key="manual_attempts")
+    
+    if st.button("Calculate Time", key="calc_manual_time"):
+        time_value, time_str = estimate_crack_time(manual_entropy, manual_attempts)
+        st.write(f"**{time_str}** to crack a password with {manual_entropy} bits of entropy")
+    
+    st.markdown('</div>', unsafe_allow_html=True)
+
+# ==================== TAB 4: SECURITY TIPS ====================
+with tab4:
+    st.write("Essential cybersecurity tips for password management and online safety.")
+    
+    st.markdown('<div class="section-card">', unsafe_allow_html=True)
+    st.subheader("🛡️ Password Security Best Practices")
+    
+    tips = [
+        ("Use Long Passwords", "Aim for 16+ characters. Longer passwords are exponentially harder to crack."),
+        ("Mix Character Types", "Combine uppercase, lowercase, numbers, and special characters for maximum complexity."),
+        ("Avoid Common Patterns", "Don't use dictionary words, birthdays, or sequential numbers (123456, abcdef)."),
+        ("Never Reuse Passwords", "Use unique passwords for each account. Reusing passwords risks all accounts if one is compromised."),
+        ("Use a Password Manager", "Tools like Bitwarden, 1Password, or KeePass securely store and generate passwords."),
+        ("Enable Two-Factor Authentication (2FA)", "Adds an extra security layer even if your password is compromised."),
+        ("Update Regularly", "Change critical passwords (email, banking) every 3-6 months."),
+        ("Be Aware of Phishing", "Never enter passwords on unsecured sites (look for https://). Be cautious of email links."),
+        ("Don't Share Passwords", "Never share passwords via email, chat, or calls - not even with IT support."),
+        ("Check for Breaches", "Visit haveibeenpwned.com to see if your email has been in known data breaches."),
+    ]
+    
+    for title, description in tips:
+        st.markdown(f'<div class="tip-card"><b>✓ {title}</b><br>{description}</div>', unsafe_allow_html=True)
+    
+    st.markdown('</div>', unsafe_allow_html=True)
+    
+    st.markdown('<div class="section-card">', unsafe_allow_html=True)
+    st.subheader("⚠️ Red Flags - Avoid These!")
+    
+    red_flags = [
+        "Using personal information (name, DOB, phone number)",
+        "Repeating characters or simple patterns (111111, aaaaaa)",
+        "Using dictionary words in any language",
+        "Passwords shorter than 8 characters",
+        "Using the same password for multiple accounts",
+        "Writing passwords on paper or in unsecured files",
+        "Clicking links in emails before entering credentials",
+        "Using public WiFi without a VPN",
+    ]
+    
+    for flag in red_flags:
+        st.markdown(f'<div class="tip-card" style="border-left-color: #ef4444;"><b>✗ {flag}</b></div>', unsafe_allow_html=True)
+    
+    st.markdown('</div>', unsafe_allow_html=True)
+    
+    st.markdown('<div class="section-card">', unsafe_allow_html=True)
+    st.subheader("🚀 Advanced Security Tips")
+    
+    advanced_tips = [
+        ("Passphrase Method", "Instead of random chars, use memorable phrases: 'BlueSky-Flying@2K24!Journey'"),
+        ("Challenge Questions", "Create unique answers to security questions rather than truthful ones."),
+        ("Offline Storage", "Store critical passwords in encrypted files or hardware security keys like YubiKey."),
+        ("Monitor Accounts", "Regularly review account activity and login history for unauthorized access."),
+        ("Recovery Options", "Keep backup recovery emails and phone numbers up to date."),
+    ]
+    
+    for title, description in advanced_tips:
+        st.markdown(f'<div class="tip-card" style="border-left-color: #22c55e;"><b>🔑 {title}</b><br>{description}</div>', unsafe_allow_html=True)
+    
+    st.markdown('</div>', unsafe_allow_html=True)
